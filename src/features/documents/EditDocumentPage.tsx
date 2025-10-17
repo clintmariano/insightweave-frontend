@@ -1,0 +1,89 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getDocument, updateDocument, type DocumentDto } from '@/api/document';
+import { Field, Input, TextArea, Toolbar } from '@/components/Form';
+import { useEffect, useState } from 'react';
+
+export default function EditDocumentPage() {
+  const { id } = useParams();
+  const docId = Number(id);
+  const nav = useNavigate();
+  const qc = useQueryClient();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['document', docId],
+    queryFn: () => getDocument(docId),
+  });
+  const [form, setForm] = useState<DocumentDto>({ title: '', content: '' });
+
+  useEffect(() => {
+    if (data) setForm({ title: data.title, content: data.content });
+  }, [data]);
+
+  const saveMut = useMutation({
+    mutationFn: (dto: DocumentDto) => updateDocument(docId, dto),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['documents'] });
+      nav('/');
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="card message loading">
+        <div className="flex-center">Loading document...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="card message error">
+        Error loading document: {String((error as Error).message)}
+      </div>
+    );
+  }
+
+  return (
+    <div className="card" style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <h2 style={{ marginBottom: '1.5rem' }}>Edit Document</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          saveMut.mutate(form);
+        }}
+        className="grid"
+      >
+        <Field label="Title">
+          <Input
+            value={form.title}
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            placeholder="Enter document title..."
+            required
+          />
+        </Field>
+        <Field label="Content">
+          <TextArea
+            value={form.content}
+            onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
+            placeholder="Write your document content here..."
+            rows={12}
+          />
+        </Field>
+        <Toolbar>
+          <button type="submit" className="primary" disabled={saveMut.isPending}>
+            {saveMut.isPending ? 'Saving...' : 'Save Changes'}
+          </button>
+          <button type="button" onClick={() => nav(-1)} className="secondary">
+            Cancel
+          </button>
+          {saveMut.error && (
+            <span className="message error" style={{ padding: '0.5rem 1rem', flex: 1 }}>
+              {String(saveMut.error.message)}
+            </span>
+          )}
+        </Toolbar>
+      </form>
+    </div>
+  );
+}
