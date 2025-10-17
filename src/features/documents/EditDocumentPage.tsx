@@ -2,6 +2,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDocument, updateDocument, type DocumentDto } from '@/api/document';
 import { Field, Input, TextArea, Toolbar } from '@/components/Form';
+import { FileUpload } from '@/components/FileUpload';
+import { FileList } from '@/components/FileList';
 import { useEffect, useState } from 'react';
 
 export default function EditDocumentPage() {
@@ -84,6 +86,15 @@ export default function EditDocumentPage() {
           )}
         </Toolbar>
       </form>
+
+      <section style={{ marginTop: '2rem' }}>
+        <h3 style={{ marginBottom: '1rem' }}>Attachments</h3>
+        <FileList documentId={docId} attachments={data?.attachments || []} />
+        <div style={{ marginTop: '1.5rem' }}>
+          <h4 style={{ marginBottom: '0.75rem' }}>Upload New File</h4>
+          <FileUpload documentId={docId} />
+        </div>
+      </section>
     </div>
   );
 }

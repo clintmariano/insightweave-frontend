@@ -1,10 +1,21 @@
 import { http } from './http';
 import { z } from 'zod';
 
+export const FileAssetSchema = z.object({
+  id: z.number(),
+  originalFilename: z.string(),
+  contentType: z.string(),
+  sizeBytes: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type FileAssetDto = z.infer<typeof FileAssetSchema>;
+
 export const DocumentSchema = z.object({
   id: z.number().optional(),
   title: z.string().min(1, 'Title is required'),
   content: z.string().default(''),
+  attachments: z.array(FileAssetSchema).optional(),
 });
 export type DocumentDto = z.infer<typeof DocumentSchema>;
 
@@ -32,4 +43,30 @@ export async function updateDocument(id: number, dto: DocumentDto): Promise<Docu
 
 export async function deleteDocument(id: number): Promise<void> {
   await http.delete(`/documents/${id}`);
+}
+
+// File attachment operations
+export async function uploadAttachment(
+  documentId: number,
+  file: File
+): Promise<FileAssetDto> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const { data } = await http.post(`/documents/${documentId}/attachments`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+  return FileAssetSchema.parse(data);
+}
+
+export async function deleteAttachment(documentId: number, fileId: number): Promise<void> {
+  await http.delete(`/documents/${documentId}/attachments/${fileId}`);
+}
+
+export async function downloadAttachment(documentId: number, fileId: number): Promise<Blob> {
+  const { data } = await http.get(`/documents/${documentId}/attachments/${fileId}`, {
+    responseType: 'blob',
+  });
+  return data;
 }

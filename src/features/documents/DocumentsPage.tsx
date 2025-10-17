@@ -88,7 +88,17 @@ export default function DocumentsPage() {
             {data.map((doc) => (
               <article key={doc.id} className="card document-item">
                 <div className="document-header">
-                  <h3 className="document-title">{doc.title}</h3>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <h3 className="document-title">{doc.title}</h3>
+                    {doc.attachments && doc.attachments.length > 0 && (
+                      <span
+                        className="file-count-badge"
+                        title={`${doc.attachments.length} file${doc.attachments.length > 1 ? 's' : ''} attached`}
+                      >
+                        {doc.attachments.length}
+                      </span>
+                    )}
+                  </div>
                   <div className="document-actions">
                     <Link to={`/documents/${doc.id}`}>
                       <button className="secondary">Edit</button>
