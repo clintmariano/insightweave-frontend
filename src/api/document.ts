@@ -1,6 +1,16 @@
 import { http } from './http';
 import { z } from 'zod';
 
+export const SummarySchema = z.object({
+  id: z.number(),
+  summaryText: z.string(),
+  modelName: z.string(),
+  style: z.string(),
+  latencyMs: z.number().nullable(),
+  createdAt: z.string(),
+});
+export type SummaryDto = z.infer<typeof SummarySchema>;
+
 export const FileAssetSchema = z.object({
   id: z.number(),
   originalFilename: z.string(),
@@ -8,6 +18,8 @@ export const FileAssetSchema = z.object({
   sizeBytes: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  extractedText: z.string().nullable().optional(),
+  summaries: z.array(SummarySchema).optional().default([]),
 });
 export type FileAssetDto = z.infer<typeof FileAssetSchema>;
 
@@ -15,7 +27,7 @@ export const DocumentSchema = z.object({
   id: z.number().optional(),
   title: z.string().min(1, 'Title is required'),
   content: z.string().default(''),
-  attachments: z.array(FileAssetSchema).optional(),
+  attachments: z.array(FileAssetSchema).nullable().default([]),
 });
 export type DocumentDto = z.infer<typeof DocumentSchema>;
 

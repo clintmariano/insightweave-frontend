@@ -15,6 +15,19 @@ export default function EditDocumentPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['document', docId],
     queryFn: () => getDocument(docId),
+    // Auto-refresh every 3 seconds if there are files with pending summaries
+    refetchInterval: (query) => {
+      const document = query.state.data;
+      if (!document?.attachments) return false;
+
+      // Check if any file has extracted text but no summary yet
+      const hasPendingSummaries = document.attachments.some(
+        (file) => file.extractedText && (!file.summaries || file.summaries.length === 0)
+      );
+
+      // Poll every 3 seconds if summaries are being generated, otherwise don't poll
+      return hasPendingSummaries ? 3000 : false;
+    },
   });
   const [form, setForm] = useState<DocumentDto>({ title: '', content: '' });
 
